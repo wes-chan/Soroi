@@ -3,6 +3,7 @@ import { cards, sets } from "@/db/schema"
 import { asc } from "drizzle-orm"
 import { cn } from "@/lib/utils"
 import { compareCards } from "@/lib/sort"
+import { OwnedToggle } from "./owned"
 
 
 export default async function Table() {
@@ -43,16 +44,8 @@ export default async function Table() {
                       {card.variant}
                       <span className="ml-2 text-xs">{card.cardNumber}</span>
                     </span>
-                    <button
-                      className={cn(
-                        "w-12 cursor-pointer rounded-sm py-0.5 text-xs font-semibold",
-                        card.owned
-                          ? "bg-owned text-owned-foreground"
-                          : "bg-missing text-missing-foreground"
-                      )}
-                    >
-                      {card.owned ? "Yes" : "No"}
-                    </button>
+                    
+                    <OwnedToggle id={card.id} owned={card.owned}/>
                   </div>
                 </li>
               ))}
