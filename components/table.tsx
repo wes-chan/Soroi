@@ -2,6 +2,8 @@ import { db } from "@/db"
 import { cards, sets } from "@/db/schema"
 import { asc } from "drizzle-orm"
 import { cn } from "@/lib/utils"
+import { compareCards } from "@/lib/sort"
+
 
 export default async function Table() {
   const [allSets, allCards] = await Promise.all([
@@ -11,7 +13,10 @@ export default async function Table() {
 
   const grouped = allSets.map((set) => ({
     ...set,
-    cards: allCards.filter((card) => card.setId === set.id),
+    cards: allCards
+      .filter((card) => card.setId === set.id)
+      .sort(compareCards)
+    
   }))
 
   return (
@@ -20,8 +25,8 @@ export default async function Table() {
         const owned = set.cards.filter((c) => c.owned).length
 
         return (
-          <section key={set.id} className="rounded-xs bg-card">
-            <div className="flex items-center justify-between border bg-background px-2 py-1">
+          <section key={set.id} className="rounded-xs border bg-card">
+            <div className="flex items-center justify-between bg-background px-2 py-1">
               <h2 className="font-bold">{set.name}</h2>
 
               <span className="text-sm">
@@ -30,11 +35,14 @@ export default async function Table() {
                   : `${owned} of ${set.cards.length}`}
               </span>
             </div>
-            <ul>
+            <ul className="divide-y">
               {set.cards.map((card) => (
-                <li key={card.id} className="flex border p-2">
+                <li key={card.id} className="flex p-2">
                   <div className="flex flex-1 justify-between">
-                    <span>{card.variant} <span></span></span>
+                    <span>
+                      {card.variant}
+                      <span className="ml-2 text-xs">{card.cardNumber}</span>
+                    </span>
                     <button
                       className={cn(
                         "w-12 cursor-pointer rounded-sm py-0.5 text-xs font-semibold",
