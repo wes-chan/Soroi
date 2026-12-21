@@ -1,0 +1,111 @@
+"use client"
+
+import {
+  Drawer,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@/components/ui/drawer"
+
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Field, FieldLabel } from "@/components/ui/field"
+import { useState } from "react"
+import { addCard } from "@/app/actions"
+
+
+
+type AddCardProps = {
+    sets: { id: string; name: string}[]
+}
+
+export function AddCard({sets}: AddCardProps) {
+    const [open, setOpen] = useState(false);
+    
+    async function handleSubmit(formData: FormData){
+        await addCard(formData)
+        setOpen(false);
+    }
+
+
+  return (
+    <Drawer open={open} onOpenChange={setOpen}>
+      <DrawerTrigger>Add Card</DrawerTrigger>
+
+      <DrawerContent>
+        <DrawerHeader>
+          <DrawerTitle>Add Card</DrawerTitle>
+        </DrawerHeader>
+
+        <form action={handleSubmit} className="space-y-4 px-4">
+          <Field>
+            <FieldLabel htmlFor="setId">Set</FieldLabel>
+            <select
+              id="setId"
+              name="setId"
+              required
+              className="h-9 w-full rounded-full border bg-background px-3 text-sm"
+            >
+                {sets.map((set) => (
+                <option key={set.id} value={set.id}>
+                  {set.name}
+                </option>
+              ))}
+                </select>
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="name">Name</FieldLabel>
+            <Input id="name" name="name" defaultValue="Psyduck" required />
+          </Field>
+
+          <div className="grid grid-cols-2 gap-3">
+            <Field>
+              <FieldLabel htmlFor="variant">Variant</FieldLabel>
+              <Input id="variant" name="variant" />
+            </Field>
+
+            <Field>
+              <FieldLabel htmlFor="cardNumber">Card Number</FieldLabel>
+              <Input id="cardNumber" name="cardNumber" placeholder="32" />
+            </Field>
+          </div>
+
+          <div className="grid grid-cols-2 items-end gap-3">
+            <Field>
+              <FieldLabel htmlFor="paidPrice">Price paid</FieldLabel>
+              <Input
+                id="paidPrice"
+                name="paidPrice"
+                type="number"
+                step="0.01"
+                min="0"
+                inputMode="decimal"
+                placeholder="0.00"
+              />
+            </Field>
+            <Field orientation="horizontal" className="h-9">
+              <input
+                id="owned"
+                name="owned"
+                type="checkbox"
+                className="size-4 accent-owned"
+              />
+              <FieldLabel htmlFor="owned">Owned</FieldLabel>
+            </Field>
+          </div>
+
+          <DrawerFooter className="px-0">
+            <Button type="submit">Add Card</Button>
+            <DrawerClose render={<Button type="button" variant="outline" />}>
+              Cancel
+            </DrawerClose>
+          </DrawerFooter>
+        </form>
+      </DrawerContent>
+    </Drawer>
+  )
+}

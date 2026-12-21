@@ -4,6 +4,7 @@ import { asc } from "drizzle-orm"
 import { cn } from "@/lib/utils"
 import { compareCards } from "@/lib/sort"
 import { OwnedToggle } from "./owned"
+import { AddCard } from "./addCard"
 
 
 export default async function Table() {
@@ -22,6 +23,7 @@ export default async function Table() {
 
   return (
     <>
+     <AddCard sets={allSets}  />
       {grouped.map((set) => {
         const owned = set.cards.filter((c) => c.owned).length
 
@@ -38,15 +40,15 @@ export default async function Table() {
             </div>
             <ul className="divide-y">
               {set.cards.map((card) => (
-                <li key={card.id} className="flex p-2">
-                  <div className="flex flex-1 justify-between">
-                    <span>
+                <li key={card.id} className="flex p-2 even:bg-muted/30 items-center">
+                  
+                    <span className="flex-1">
                       {card.variant}
                       <span className="ml-2 text-xs">{card.cardNumber}</span>
                     </span>
                     
                     <OwnedToggle id={card.id} owned={card.owned}/>
-                  </div>
+                  
                 </li>
               ))}
             </ul>
