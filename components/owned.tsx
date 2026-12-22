@@ -28,7 +28,7 @@ export function OwnedToggle({ id, owned }: OwnedToggleProps) {
       type="button"
       onClick={handleToggle}
       className={cn(
-        "w-12 cursor-pointer rounded-sm py-0.5 text-xs font-semibold active:scale-95 transition-scale duration-75 touch-manipulation select-none",
+        "w-12 cursor-pointer rounded-sm py-0.5 text-xs font-semibold hover:scale-102 active:scale-95 transition-scale duration-75 touch-manipulation select-none",
         owned
           ? "bg-owned text-owned-foreground"
           : "bg-missing text-missing-foreground",

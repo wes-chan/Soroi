@@ -5,6 +5,7 @@ import type { cards, sets } from "@/db/schema"
 import { OwnedToggle } from "./owned"
 import { useState } from "react"
 import { Button } from "./ui/button"
+import { CardDetails } from "./card-details"
 
 type Card = typeof cards.$inferSelect
 type Group = typeof sets.$inferSelect & { cards: Card[] }
@@ -55,10 +56,7 @@ export default function CardList({ groups }: { groups: Group[] }) {
                   key={card.id}
                   className="flex items-center p-2 even:bg-muted/30"
                 >
-                  <span className="flex-1">
-                    {card.variant}
-                    <span className="ml-2 text-xs">{card.cardNumber}</span>
-                  </span>
+                  <CardDetails card={card}/>
 
                   <OwnedToggle id={card.id} owned={card.owned} />
                 </li>
