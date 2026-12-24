@@ -13,7 +13,10 @@ type Group = typeof sets.$inferSelect & { cards: Card[] }
 export default function CardList({ groups }: { groups: Group[] }) {
   const [missingOnly, setMissingOnly ] = useState(false)
 
+
+
   const visible = groups.map((set) => ({...set, shown: missingOnly ? set.cards.filter((c) => !c.owned ) : set.cards})).filter((set) => set.shown.length > 0)
+  const setOption = groups.map((set) => ({id: set.id, name:set.name}))
 
 
   return (
@@ -56,7 +59,7 @@ export default function CardList({ groups }: { groups: Group[] }) {
                   key={card.id}
                   className="flex items-center p-2 even:bg-muted/30"
                 >
-                  <CardDetails card={card}/>
+                  <CardDetails card={card} sets={setOption} setName={set.name}/>
 
                   <OwnedToggle id={card.id} owned={card.owned} />
                 </li>
