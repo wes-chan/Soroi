@@ -16,25 +16,26 @@ import { Input } from "@/components/ui/input"
 import { Field, FieldLabel } from "@/components/ui/field"
 import { useState } from "react"
 import { addCard } from "@/app/actions"
-
-
+import { PlusIcon } from "lucide-react"
 
 type AddCardProps = {
-    sets: { id: string; name: string}[]
+  sets: { id: string; name: string }[]
 }
 
-export function AddCard({sets}: AddCardProps) {
-    const [open, setOpen] = useState(false);
-    
-    async function handleSubmit(formData: FormData){
-        await addCard(formData)
-        setOpen(false);
-    }
+export function AddCard({ sets }: AddCardProps) {
+  const [open, setOpen] = useState(false)
 
+  async function handleSubmit(formData: FormData) {
+    await addCard(formData)
+    setOpen(false)
+  }
 
   return (
     <Drawer open={open} onOpenChange={setOpen}>
-      <DrawerTrigger>Add Card</DrawerTrigger>
+      <DrawerTrigger render={<Button size="sm" />}>
+        <PlusIcon />
+        Add
+      </DrawerTrigger>
 
       <DrawerContent>
         <DrawerHeader>
@@ -50,12 +51,12 @@ export function AddCard({sets}: AddCardProps) {
               required
               className="h-9 w-full rounded-full border bg-background px-3 text-sm"
             >
-                {sets.map((set) => (
+              {sets.map((set) => (
                 <option key={set.id} value={set.id}>
                   {set.name}
                 </option>
               ))}
-                </select>
+            </select>
           </Field>
           <Field>
             <FieldLabel htmlFor="name">Name</FieldLabel>

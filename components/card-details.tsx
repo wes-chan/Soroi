@@ -44,151 +44,218 @@ export function CardDetails({
   const uid = useId()
 
   const [open, setOpen] = useState(false)
+  const [editing, setEditing] = useState(false)
   async function handleSubmit(formData: FormData) {
     await updateCard(formData)
-    setOpen(false);
+    handleOpenChange(false)
+  }
 
-
+  function handleOpenChange(next: boolean) {
+    setOpen(next)
+    if (!next) setEditing(false)
   }
   return (
-    <Drawer open={open} onOpenChange={setOpen}>
+    <Drawer open={open} onOpenChange={handleOpenChange}>
       <DrawerTrigger className="flex-1 cursor-pointer py-1 text-left">
-        {card.variant}
+        {card.variant ?? card.name}
         <span className="ml-2 text-xs">{card.cardNumber}</span>
       </DrawerTrigger>
 
       <DrawerContent>
-        <form className="space-y-4 px-4" action={handleSubmit}>
-          <input type="hidden" name="id" value={card.id} />
-          <DrawerHeader>
-            <DrawerTitle>
-              {card.name}
-              {card.variant && ` - ${card.variant}`}
-            </DrawerTitle>
+        <DrawerHeader>
+          <DrawerTitle>
+            {card.name}
+            {card.variant && ` - ${card.variant}`}
+          </DrawerTitle>
 
-            <DrawerDescription>{setName}</DrawerDescription>
-          </DrawerHeader>
+          <DrawerDescription>{setName}</DrawerDescription>
+        </DrawerHeader>
 
-          <Field>
-            <FieldLabel htmlFor={`${uid}-setId`}>Set</FieldLabel>
-            <select
-              name="setId"
-              className="h-9 w-full rounded-md border bg-background px-3 text-sm"
-              id={`${uid}-setId`}
-              defaultValue={card.setId}
-            >
-              {sets.map((set) => (
-                <option key={set.id} value={set.id}>
-                  {set.name}
-                </option>
-              ))}
-            </select>
-          </Field>
-
-          <Field>
-            <FieldLabel htmlFor={`${uid}-name`}>Name</FieldLabel>
-            <Input
-              id={`${uid}-name`}
-              name="name"
-              defaultValue={card.name}
-              required
-            />
-          </Field>
-
-          <div className="grid grid-cols-2 gap-4">
-            <Field>
-              <FieldLabel htmlFor={`${uid}-variant`}>Variant</FieldLabel>
-              <Input
-                id={`${uid}-variant`}
-                name="variant"
-                defaultValue={card.variant ?? ""}
-              />
-            </Field>
-
-            <Field>
-              <FieldLabel htmlFor={`${uid}-cardNumber`}>Card Number</FieldLabel>
-              <Input
-                id={`${uid}-cardNumber`}
-                name="cardNumber"
-                defaultValue={card.cardNumber ?? ""}
-              />
-            </Field>
-          </div>
-
-          <div className="grid grid-cols-2 items-end gap-4">
-            <Field orientation="horizontal" className="h-9">
-              <input
-                id={`${uid}-owned`}
-                name="owned"
-                type="checkbox"
-                defaultChecked={card.owned}
-                className="size-4 accent-owned"
-              />
-              <FieldLabel htmlFor={`${uid}-owned`}>Owned</FieldLabel>
-            </Field>
-            <Field>
-              <FieldLabel htmlFor={`${uid}-acquiredAt`}>Acquired</FieldLabel>
-              <Input
-                id={`${uid}-acquiredAt`}
-                name="acquiredAt"
-                type="date"
-                defaultValue={
-                  card.acquiredAt
-                    ? card.acquiredAt.toLocaleDateString("en-CA", {
+        {!editing ? (
+          <>
+            <dl className="my-3 divide-y px-4 text-sm">
+              <div className="flex justify-between py-3">
+                <dt className="text-muted-foreground">Acquired</dt>
+                <dd>
+                  {card.acquiredAt
+                    ? card.acquiredAt.toLocaleDateString("en-AU", {
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
                         timeZone: "Australia/Sydney",
                       })
-                    : ""
-                }
-              />
-            </Field>
-          </div>
-          <div className="grid grid-cols-2 gap-4">
-            <Field>
-              <FieldLabel htmlFor={`${uid}-paidPrice`}>Paid Price</FieldLabel>
-              <Input
-                id={`${uid}-paidPrice`}
-                name="paidPrice"
-                defaultValue={card.paidPrice ?? ""}
-                type="number"
-                step="0.01"
-                inputMode="decimal"
-              />
-            </Field>
+                    : "-"}
+                </dd>
+              </div>
 
-            <Field>
-              <FieldLabel htmlFor={`${uid}-condition`}>Condition</FieldLabel>
-              <select
-                id={`${uid}-condition`}
-                name="condition"
-                defaultValue={card.condition ?? ""}
-                className="h-9 w-full rounded-md border bg-background px-3 text-sm"
+              <div className="flex justify-between py-3">
+                <dt className="text-muted-foreground">Price Paid</dt>
+                <dd>
+                  {card.paidPrice
+                    ? `$${Number(card.paidPrice).toFixed(2)}`
+                    : "—"}
+                </dd>
+              </div>
+
+              <div className="flex justify-between py-3">
+                <dt className="text-muted-foreground">Condition</dt>
+                <dd>{card.condition ?? "-"}</dd>
+              </div>
+
+              {card.notes && (
+                <div className="py-3">
+                  <dt className="mb-1 text-muted-foreground">Notes</dt>
+                  <dd className="whitespace-pre-wrap">{card.notes}</dd>
+                </div>
+              )}
+            </dl>
+
+            <DrawerFooter>
+              <Button onClick={() => setEditing(true)}>Edit</Button>
+              <DrawerClose render={<Button variant="outline" />}>
+                Close
+              </DrawerClose>
+            </DrawerFooter>
+          </>
+        ) : (
+          <form action={handleSubmit}>
+            <input type="hidden" name="id" value={card.id} />
+
+            <div className="max-h-[55vh] space-y-4 overflow-y-auto px-4 pb-2">
+              <Field>
+                <FieldLabel htmlFor={`${uid}-setId`}>Set</FieldLabel>
+                <select
+                  name="setId"
+                  className="h-10 w-full rounded-md border bg-background px-3 text-base sm:text-sm"
+                  id={`${uid}-setId`}
+                  defaultValue={card.setId}
+                >
+                  {sets.map((set) => (
+                    <option key={set.id} value={set.id}>
+                      {set.name}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+
+              <Field>
+                <FieldLabel htmlFor={`${uid}-name`}>Name</FieldLabel>
+                <Input
+                  id={`${uid}-name`}
+                  name="name"
+                  defaultValue={card.name}
+                  required
+                />
+              </Field>
+
+              <div className="grid grid-cols-2 gap-4">
+                <Field>
+                  <FieldLabel htmlFor={`${uid}-variant`}>Variant</FieldLabel>
+                  <Input
+                    id={`${uid}-variant`}
+                    name="variant"
+                    defaultValue={card.variant ?? ""}
+                  />
+                </Field>
+
+                <Field>
+                  <FieldLabel htmlFor={`${uid}-cardNumber`}>
+                    Card Number
+                  </FieldLabel>
+                  <Input
+                    id={`${uid}-cardNumber`}
+                    name="cardNumber"
+                    defaultValue={card.cardNumber ?? ""}
+                  />
+                </Field>
+              </div>
+
+              <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)]  items-end gap-4">
+                <Field orientation="horizontal" className="h-9 w-auto">
+                  <input
+                    id={`${uid}-owned`}
+                    name="owned"
+                    type="checkbox"
+                    defaultChecked={card.owned}
+                    className="size-5 accent-owned"
+                  />
+                  <FieldLabel htmlFor={`${uid}-owned`}>Owned</FieldLabel>
+                </Field>
+                <Field className="min-w-0">
+                  <FieldLabel htmlFor={`${uid}-acquiredAt`}>
+                    Acquired
+                  </FieldLabel>
+                  <Input
+                    id={`${uid}-acquiredAt`}
+                    name="acquiredAt"
+                    type="date"
+                    className="min-w-0 appearance-none"
+                    defaultValue={
+                      card.acquiredAt
+                        ? card.acquiredAt.toLocaleDateString("en-CA", {
+                            timeZone: "Australia/Sydney",
+                          })
+                        : ""
+                    }
+                  />
+                </Field>
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <Field>
+                  <FieldLabel htmlFor={`${uid}-paidPrice`}>
+                    Paid Price
+                  </FieldLabel>
+                  <Input
+                    id={`${uid}-paidPrice`}
+                    name="paidPrice"
+                    defaultValue={card.paidPrice ?? ""}
+                    type="number"
+                    step="0.01"
+                    inputMode="decimal"
+                  />
+                </Field>
+
+                <Field>
+                  <FieldLabel htmlFor={`${uid}-condition`}>
+                    Condition
+                  </FieldLabel>
+                  <select
+                    id={`${uid}-condition`}
+                    name="condition"
+                    defaultValue={card.condition ?? ""}
+                    className="h-10 w-full rounded-md border bg-background px-3 text-base sm:text-sm"
+                  >
+                    {CONDITIONS.map((condition) => (
+                      <option key={condition.value} value={condition.value}>
+                        {condition.label}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+              </div>
+              <Field>
+                <FieldLabel htmlFor={`${uid}-notes`}>Notes</FieldLabel>
+                <Textarea
+                  id={`${uid}-notes`}
+                  name="notes"
+                  defaultValue={card.notes ?? ""}
+                  rows={4}
+                  placeholder="Where you got it, condition details…"
+                />
+              </Field>
+            </div>
+            <DrawerFooter>
+              <Button type="submit">Save</Button>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setEditing(false)}
               >
-                {CONDITIONS.map((condition) => (
-                  <option key={condition.value} value={condition.value}>
-                    {condition.label}
-                  </option>
-                ))}
-              </select>
-            </Field>
-          </div>
-          <Field>
-            <FieldLabel htmlFor={`${uid}-notes`}>Notes</FieldLabel>
-            <Textarea
-              id={`${uid}-notes`}
-              name="notes"
-              defaultValue={card.notes ?? ""}
-              rows={4}
-              placeholder="Where you got it, condition details…"
-            />
-          </Field>
-
-          <DrawerFooter className="px-0">
-            <Button type="submit">Save</Button>
-            <DrawerClose render={<Button type="button" variant="outline" />}>
-              Cancel
-            </DrawerClose>
-          </DrawerFooter>
-        </form>
+                Back
+              </Button>
+            </DrawerFooter>
+          </form>
+        )}
       </DrawerContent>
     </Drawer>
   )
