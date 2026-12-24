@@ -66,3 +66,8 @@ export async function updateCard(formData: FormData){
 
   revalidatePath("/");
 }
+
+export async function deleteCard(id: string) {
+  await db.delete(cards).where(eq(cards.id, id))
+  revalidatePath("/")
+}

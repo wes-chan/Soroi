@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Field, FieldLabel } from "@/components/ui/field"
 import { useId, useState } from "react"
-import { updateCard } from "@/app/actions"
+import { updateCard, deleteCard } from "@/app/actions"
 
 import type { cards } from "@/db/schema"
 
@@ -46,13 +46,19 @@ export function CardDetails({
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState(false)
   async function handleSubmit(formData: FormData) {
-    await updateCard(formData)
-    handleOpenChange(false)
+    await updateCard(formData);
+    handleOpenChange(false);
   }
 
   function handleOpenChange(next: boolean) {
-    setOpen(next)
-    if (!next) setEditing(false)
+    setOpen(next);
+    if (!next) setEditing(false);
+  }
+
+  async function handleDelete(){
+    if (!confirm("Delete this card? This can't be undone")) return
+    await deleteCard(card.id);
+    handleOpenChange(false);
   }
   return (
     <Drawer open={open} onOpenChange={handleOpenChange}>
@@ -93,7 +99,7 @@ export function CardDetails({
                 <dd>
                   {card.paidPrice
                     ? `$${Number(card.paidPrice).toFixed(2)}`
-                    : "—"}
+                    : "-"}
                 </dd>
               </div>
 
@@ -243,6 +249,7 @@ export function CardDetails({
                   placeholder="Where you got it, condition details…"
                 />
               </Field>
+               <Button type="button" variant="ghost" className="mt-1 text-missing p-0" onClick={handleDelete}>Delete card</Button>
             </div>
             <DrawerFooter>
               <Button type="submit">Save</Button>
@@ -253,6 +260,10 @@ export function CardDetails({
               >
                 Back
               </Button>
+
+             
+
+              
             </DrawerFooter>
           </form>
         )}
