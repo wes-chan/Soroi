@@ -36,10 +36,12 @@ export function CardDetails({
   card,
   sets,
   setName,
+  owner,
 }: {
   card: Card
   sets: { id: string; name: string }[]
   setName: string
+  owner: boolean
 }) {
   const uid = useId()
 
@@ -62,9 +64,12 @@ export function CardDetails({
   }
   return (
     <Drawer open={open} onOpenChange={handleOpenChange}>
-      <DrawerTrigger className="flex-1 cursor-pointer py-1 text-left">
-        {card.variant ?? card.name}
-        <span className="ml-2 text-xs">{card.cardNumber}</span>
+      <DrawerTrigger className="grid flex-1 cursor-pointer grid-cols-[2.5rem_1fr] items-baseline py-1 text-left">
+        <span className="text-xs text-muted-foreground">
+          {card.cardNumber ?? '-'}
+        </span>
+        <span className="truncate">{card.variant ?? card.name}</span>
+    
       </DrawerTrigger>
 
       <DrawerContent>
@@ -117,7 +122,7 @@ export function CardDetails({
             </dl>
 
             <DrawerFooter>
-              <Button onClick={() => setEditing(true)}>Edit</Button>
+              {owner && <Button onClick={() => setEditing(true)}>Edit</Button>}
               <DrawerClose render={<Button variant="outline" />}>
                 Close
               </DrawerClose>

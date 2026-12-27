@@ -8,6 +8,7 @@ import { AddCard } from "./addCard"
 import CardList from "./card-list"
 import { auth } from "@/lib/auth/server"
 import { AuthButton } from "./auth-button"
+import { isOwner } from "@/lib/auth/owner"
 
 export default async function Table() {
   const { data: session } = await auth.getSession()
@@ -23,15 +24,19 @@ export default async function Table() {
     cards: allCards.filter((card) => card.setId === set.id).sort(compareCards),
   }))
 
+  const owner = await isOwner()
+
   return (
     <>
       <header className="flex items-center justify-between pb-5">
-        <h1 className="text-2xl font-bold">Psyduck</h1>
-          <AuthButton signedIn={signedIn} />
-    <AddCard sets={allSets} />
+        <h1 className="text-2xl font-bold">Soroi</h1>
       </header>
 
-      <CardList groups={grouped} />
+      <CardList groups={grouped} owner={owner} />
+
+      <footer className="mt-6 text-center text-xs text-muted-foreground">
+        <AuthButton signedIn={signedIn} />
+      </footer>
     </>
   )
 }

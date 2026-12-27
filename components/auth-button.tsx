@@ -18,8 +18,10 @@ export function AuthButton({signedIn} : {signedIn: boolean}){
 
 
     return signedIn ? (
-        <Button size="sm" variant="ghost" onClick={signOut}>Sign Out</Button>
+        <p>Signed in - {""}
+        <Button size="sm" variant="link" onClick={signOut}  className="h-auto p-0 text-xs text-muted-foreground">Sign out</Button>
+        </p>
     ) : (
-        <Button size="sm" variant="ghost" onClick={signIn}>Sign In</Button>
+        <Button size="sm" variant="link" onClick={signIn}  className="h-auto p-0 text-xs text-muted-foreground">Sign in to edit</Button>
     )
 }

@@ -6,44 +6,61 @@ import { OwnedToggle } from "./owned"
 import { useState } from "react"
 import { Button } from "./ui/button"
 import { CardDetails } from "./card-details"
+import { AddCard } from "./addCard"
 
 type Card = typeof cards.$inferSelect
 type Group = typeof sets.$inferSelect & { cards: Card[] }
 
-export default function CardList({ groups }: { groups: Group[] }) {
-  const [missingOnly, setMissingOnly ] = useState(false)
+export default function CardList({
+  groups,
+  owner,
+}: {
+  groups: Group[]
+  owner: boolean
+}) {
+  const [missingOnly, setMissingOnly] = useState(false)
 
+  const visible = groups
+    .map((set) => ({
+      ...set,
+      shown: missingOnly ? set.cards.filter((c) => !c.owned) : set.cards,
+    }))
+    .filter((set) => set.shown.length > 0)
+  const setOption = groups.map((set) => ({ id: set.id, name: set.name }))
 
-
-  const visible = groups.map((set) => ({...set, shown: missingOnly ? set.cards.filter((c) => !c.owned ) : set.cards})).filter((set) => set.shown.length > 0)
-  const setOption = groups.map((set) => ({id: set.id, name:set.name}))
-
+  const allCards = groups.flatMap((set) => set.cards)
+  const totalCount = allCards.length;
+  const missingCount = allCards.filter((c) => !c.owned).length;
 
   return (
     <>
-      <div className="mb-3 flex gap-2">
-        <Button
-          size="sm"
-          variant={missingOnly ? "outline" : "default"}
-          onClick={() => setMissingOnly(false)}
-        >
-          All
-        </Button>
+      <div className="mb-3 flex justify-between items-center">
+        <div className="flex gap-2">
+          <Button
+            size="sm"
+            variant={missingOnly ? "outline" : "default"}
+            onClick={() => setMissingOnly(false)}
+          >
+            All {totalCount}
+          </Button>
 
-        <Button
-          size="sm"
-          variant={missingOnly ? "default" : "outline"}
-          onClick={() => setMissingOnly(true)}
-        >
-          Missing
-        </Button>
+          <Button
+            size="sm"
+            variant={missingOnly ? "default" : "outline"}
+            onClick={() => setMissingOnly(true)}
+          >
+            Missing {missingCount}
+          </Button>
+        </div>
+
+        {owner && <AddCard sets={setOption} />}
       </div>
-
+      <div className="divide-y overflow-hidden rounded-xl border bg-card">
       {visible.map((set) => {
         const owned = set.cards.filter((c) => c.owned).length
 
         return (
-          <section key={set.id} className="rounded-xs border bg-card">
+          <section key={set.id}>
             <div className="flex items-center justify-between bg-background px-2 py-1">
               <h2 className="font-bold">{set.name}</h2>
 
@@ -59,7 +76,12 @@ export default function CardList({ groups }: { groups: Group[] }) {
                   key={card.id}
                   className="flex items-center p-2 even:bg-muted/30"
                 >
-                  <CardDetails card={card} sets={setOption} setName={set.name}/>
+                  <CardDetails
+                    card={card}
+                    sets={setOption}
+                    setName={set.name}
+                    owner={owner}
+                  />
 
                   <OwnedToggle id={card.id} owned={card.owned} />
                 </li>
@@ -68,6 +90,9 @@ export default function CardList({ groups }: { groups: Group[] }) {
           </section>
         )
       })}
+      </div>
+
+      
     </>
   )
 }
