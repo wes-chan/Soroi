@@ -2,11 +2,13 @@
 
 import { db } from "@/db"
 import { cards } from "@/db/schema"
+import { requiresOwner } from "@/lib/auth/owner"
 import { eq } from "drizzle-orm"
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
 
 export async function toggleOwned(id: string, owned: boolean) {
+  await requiresOwner()
   await db
     .update(cards)
     .set({ owned, acquiredAt: owned ? new Date() : null })

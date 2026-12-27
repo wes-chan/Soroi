@@ -132,7 +132,7 @@ export function CardDetails({
                 <FieldLabel htmlFor={`${uid}-setId`}>Set</FieldLabel>
                 <select
                   name="setId"
-                  className="h-10 w-full rounded-md border bg-background px-3 text-base sm:text-sm"
+                  className="h-9 w-full rounded-full border bg-background px-3 text-base sm:text-sm"
                   id={`${uid}-setId`}
                   defaultValue={card.setId}
                 >
@@ -229,7 +229,7 @@ export function CardDetails({
                     id={`${uid}-condition`}
                     name="condition"
                     defaultValue={card.condition ?? ""}
-                    className="h-10 w-full rounded-md border bg-background px-3 text-base sm:text-sm"
+                    className="h-9 w-full rounded-full border bg-background px-3 text-base sm:text-sm"
                   >
                     {CONDITIONS.map((condition) => (
                       <option key={condition.value} value={condition.value}>
