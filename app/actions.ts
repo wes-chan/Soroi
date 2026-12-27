@@ -16,7 +16,8 @@ export async function toggleOwned(id: string, owned: boolean) {
   revalidatePath("/")
 }
 
-const emptyToNull = (v: unknown) => typeof v === "string" && v.trim() === "" ? null : v;
+const emptyToNull = (v: unknown) =>
+  typeof v === "string" && v.trim() === "" ? null : v
 
 const addCardSchema = z.object({
   setId: z.uuid(),
@@ -24,52 +25,67 @@ const addCardSchema = z.object({
   variant: z.preprocess(emptyToNull, z.string().trim().nullable()),
   cardNumber: z.preprocess(emptyToNull, z.string().trim().nullable()),
   owned: z.preprocess((v) => v === "on", z.boolean()),
-  paidPrice: z.preprocess(emptyToNull, z.string().regex(/^\d+(\.\d{1,2})?$/).nullable()),
- 
-
+  paidPrice: z.preprocess(
+    emptyToNull,
+    z
+      .string()
+      .regex(/^\d+(\.\d{1,2})?$/)
+      .nullable()
+  ),
 })
 
 const updateCardSchema = addCardSchema.extend({
-   id: z.uuid(),
-  condition: z.preprocess(emptyToNull, z.enum(["NM", "LP", "MP", "HP", "DMG"]).nullable()),
+  id: z.uuid(),
+  condition: z.preprocess(
+    emptyToNull,
+    z.enum(["NM", "LP", "MP", "HP", "DMG"]).nullable()
+  ),
   notes: z.preprocess(emptyToNull, z.string().trim().nullable()),
-  acquiredAt: z.preprocess((v) => (typeof v === "string" && v !== "" ? new Date(v) : null), z.date().nullable())
-
+  acquiredAt: z.preprocess(
+    (v) => (typeof v === "string" && v !== "" ? new Date(v) : null),
+    z.date().nullable()
+  ),
 })
 
-export async function addCard(formData: FormData){
-  const result = addCardSchema.safeParse(Object.fromEntries(formData));
-  if (!result.success){
-    console.error(z.treeifyError(result.error));
-    return;
+export async function addCard(formData: FormData) {
+  await requiresOwner()
+  const result = addCardSchema.safeParse(Object.fromEntries(formData))
+  if (!result.success) {
+    console.error(z.treeifyError(result.error))
+    return
   }
 
-  const card = result.data;
+  const card = result.data
   await db.insert(cards).values({
     ...card,
-    acquiredAt: card.owned ? new Date(): null,
+    acquiredAt: card.owned ? new Date() : null,
   })
 
-  revalidatePath("/");
+  revalidatePath("/")
 }
 
-export async function updateCard(formData: FormData){
-  const result = updateCardSchema.safeParse(Object.fromEntries(formData));
-  if (!result.success){
-    console.error(z.treeifyError(result.error));
-    return;
+export async function updateCard(formData: FormData) {
+  await requiresOwner()
+  const result = updateCardSchema.safeParse(Object.fromEntries(formData))
+  if (!result.success) {
+    console.error(z.treeifyError(result.error))
+    return
   }
 
-  const { id, ...card } = result.data;
-  await db.update(cards).set({
-    ...card,
-    acquiredAt: card.owned ? (card.acquiredAt ?? new Date()): null,
-  }).where(eq(cards.id, id))
+  const { id, ...card } = result.data
+  await db
+    .update(cards)
+    .set({
+      ...card,
+      acquiredAt: card.owned ? (card.acquiredAt ?? new Date()) : null,
+    })
+    .where(eq(cards.id, id))
 
-  revalidatePath("/");
+  revalidatePath("/")
 }
 
 export async function deleteCard(id: string) {
+  await requiresOwner()
   await db.delete(cards).where(eq(cards.id, id))
   revalidatePath("/")
 }
