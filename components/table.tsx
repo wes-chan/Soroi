@@ -9,21 +9,26 @@ import { AuthButton } from "./auth-button"
 import { isOwner } from "@/lib/auth/owner"
 import { Stats } from "./stats"
 import { notFound } from "next/navigation"
+import Link from "next/link"
 
-export default async function Table({slug} : { slug: string}) {
+export default async function Table({ slug }: { slug: string }) {
   const { data: session } = await auth.getSession()
   const signedIn = !!session?.user
 
   const [collection] = await db
     .select()
     .from(collections)
-    .where(eq(collections.slug,  slug))
+    .where(eq(collections.slug, slug))
     .limit(1)
 
-    if (!collection) notFound();
+  if (!collection) notFound()
 
   const [allSets, allCards] = await Promise.all([
-    db.select().from(sets).where(eq(sets.collectionId, collection.id)).orderBy(asc(sets.sortOrder)),
+    db
+      .select()
+      .from(sets)
+      .where(eq(sets.collectionId, collection.id))
+      .orderBy(asc(sets.sortOrder)),
     db.select().from(cards),
   ])
 
@@ -37,10 +42,12 @@ export default async function Table({slug} : { slug: string}) {
   return (
     <>
       <header className="flex items-center justify-between pb-5">
-        <h1 className="text-md font-medium text-muted-foreground">Soroi</h1>
+        <Link href="/" className="text-sm text-muted-foreground">
+          ← Collections
+        </Link>
       </header>
 
-      <Stats name={collection.name} cards={grouped.flatMap((s)=> s.cards)} />
+      <Stats name={collection.name} cards={grouped.flatMap((s) => s.cards)} />
 
       <CardList groups={grouped} owner={owner} collectionId={collection.id} />
 
