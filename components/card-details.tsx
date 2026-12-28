@@ -65,8 +65,8 @@ export function CardDetails({
   }
   return (
     <Drawer open={open} onOpenChange={handleOpenChange}>
-      <DrawerTrigger className="grid flex-1 cursor-pointer grid-cols-[2.5rem_1fr] items-baseline py-1 text-left">
-        <span className="text-xs text-muted-foreground">
+      <DrawerTrigger className="grid flex-1 cursor-pointer grid-cols-[2.5rem_1fr] gap-2 items-baseline py-1 text-left">
+        <span className="truncate text-xs text-muted-foreground">
           {card.cardNumber ?? "-"}
         </span>
         <span className="truncate">{card.variant ?? card.name}</span>
