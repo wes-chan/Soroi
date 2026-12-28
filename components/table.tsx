@@ -45,7 +45,7 @@ export default async function Table({ slug }: { slug: string }) {
 
   return (
     <>
-      <header className="flex items-center justify-between pb-5">
+      <header className="flex items-center justify-between pb-3 py-5">
         <Link href="/" className="text-sm text-muted-foreground">
           ← Collections
         </Link>

@@ -18,7 +18,7 @@ export default async function Page() {
   const signedIn = !!session?.user
 
   return (
-    <main className="mx-auto max-w-md px-3 py-2">
+    <main className="mx-auto max-w-md px-3 py-5">
       <div className="flex items-center justify-between mb-4  ">
         <h1 className="text-xl font-bold">Collections</h1>
         {owner && <AddCollection />}
