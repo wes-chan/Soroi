@@ -11,10 +11,22 @@ import {
 
 export const sets = pgTable("sets", {
   id: uuid("id").primaryKey().defaultRandom(),
+  collectionId: uuid("collection_id")
+    .notNull()
+    .references(() => collections.id, { onDelete: "cascade" }),
   name: text("name").notNull(),
   sortOrder: integer("sort_order").notNull().default(0),
   isMain: boolean("is_main").notNull().default(true),
   groupName: text("group_name"),
+  createdAt: timestamp("created_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+})
+
+export const collections = pgTable("collections", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  name: text("name").notNull(),
+  slug: text("slug").notNull().unique(),
   createdAt: timestamp("created_at", { withTimezone: true })
     .notNull()
     .defaultNow(),
@@ -51,12 +63,15 @@ export const labels = pgTable("labels", {
     .defaultNow(),
 })
 
-
-export const cardLabels = pgTable("card_labels", {
-  cardId: uuid("card_id").notNull().references(() => cards.id, {onDelete: "cascade"}),
-  labelId: uuid("label_id").notNull().references(() => labels.id, {onDelete: "cascade"}),
-}, (table) => [
-  primaryKey({ columns: [table.cardId, table.labelId] }),
-
-]);
-
+export const cardLabels = pgTable(
+  "card_labels",
+  {
+    cardId: uuid("card_id")
+      .notNull()
+      .references(() => cards.id, { onDelete: "cascade" }),
+    labelId: uuid("label_id")
+      .notNull()
+      .references(() => labels.id, { onDelete: "cascade" }),
+  },
+  (table) => [primaryKey({ columns: [table.cardId, table.labelId] })]
+)

@@ -17,9 +17,11 @@ export default function CardList({
 
   groups,
   owner,
+  collectionId,
 }: {
   groups: Group[]
   owner: boolean
+  collectionId: string,
 }) {
   const [missingOnly, setMissingOnly] = useState(false)
   
@@ -57,7 +59,7 @@ export default function CardList({
           </Button>
         </div>
 
-        {owner && <AddCard sets={setOption} />}
+        {owner && <AddCard sets={setOption} collectionId={collectionId} />}
       </div>
       <div className="divide-y overflow-hidden rounded-xl border bg-card">
       {visible.map((set) => {

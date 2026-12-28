@@ -20,12 +20,13 @@ import { PlusIcon } from "lucide-react"
 
 type AddCardProps = {
   sets: { id: string; name: string }[]
+  collectionId: string
 }
 
-export function AddCard({ sets }: AddCardProps) {
+export function AddCard({ sets, collectionId }: AddCardProps) {
   const defaultSet = sets[0]?.id ?? "new"
   const [open, setOpen] = useState(false)
-  const [selectedSet, setSelectedSet] = useState(sets[0]?.id ?? "new")
+  const [selectedSet, setSelectedSet] = useState(defaultSet)
 
   function handleOpenChange(next: boolean){
     setOpen(next)
@@ -34,7 +35,7 @@ export function AddCard({ sets }: AddCardProps) {
 
   async function handleSubmit(formData: FormData) {
     await addCard(formData)
-    setOpen(false)
+    handleOpenChange(false)
   }
 
   return (
@@ -50,6 +51,7 @@ export function AddCard({ sets }: AddCardProps) {
         </DrawerHeader>
 
         <form action={handleSubmit} className="space-y-4 px-4">
+          <input type="hidden" name="collectionId" value={collectionId} />
           <Field>
             <FieldLabel htmlFor="setId">Set</FieldLabel>
             <select

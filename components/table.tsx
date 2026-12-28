@@ -1,22 +1,29 @@
 import { db } from "@/db"
-import { cards, sets } from "@/db/schema"
-import { asc } from "drizzle-orm"
-import { cn } from "@/lib/utils"
+import { cards, collections, sets } from "@/db/schema"
+import { asc, eq } from "drizzle-orm"
 import { compareCards } from "@/lib/sort"
-import { OwnedToggle } from "./owned"
-import { AddCard } from "./addCard"
+
 import CardList from "./card-list"
 import { auth } from "@/lib/auth/server"
 import { AuthButton } from "./auth-button"
 import { isOwner } from "@/lib/auth/owner"
 import { Stats } from "./stats"
+import { notFound } from "next/navigation"
 
 export default async function Table() {
   const { data: session } = await auth.getSession()
   const signedIn = !!session?.user
 
+  const [collection] = await db
+    .select()
+    .from(collections)
+    .where(eq(collections.slug, "psyduck"))
+    .limit(1)
+
+    if (!collection) notFound();
+
   const [allSets, allCards] = await Promise.all([
-    db.select().from(sets).orderBy(asc(sets.sortOrder)),
+    db.select().from(sets).where(eq(sets.collectionId, collection.id)).orderBy(asc(sets.sortOrder)),
     db.select().from(cards),
   ])
 
@@ -33,9 +40,9 @@ export default async function Table() {
         <h1 className="text-md font-medium text-muted-foreground">Soroi</h1>
       </header>
 
-      <Stats name="Psyduck" cards={allCards} />
+      <Stats name={collection.name} cards={grouped.flatMap((s)=> s.cards)} />
 
-      <CardList groups={grouped} owner={owner} />
+      <CardList groups={grouped} owner={owner} collectionId={collection.id} />
 
       <footer className="mt-6 text-center text-xs text-muted-foreground">
         <AuthButton signedIn={signedIn} />

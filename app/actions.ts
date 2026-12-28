@@ -3,7 +3,7 @@
 import { db } from "@/db"
 import { cards, sets } from "@/db/schema"
 import { requiresOwner } from "@/lib/auth/owner"
-import { desc, eq } from "drizzle-orm"
+import { desc, eq, notExists } from "drizzle-orm"
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
 
@@ -21,10 +21,12 @@ const emptyToNull = (v: unknown) =>
 
 const addCardSchema = z.object({
   setId: z.union([z.uuid(), z.literal("new")]),
+  collectionId: z.uuid(),
   newSetName: z.preprocess(
     emptyToNull,
     z.string().trim().nullable().optional()
   ),
+
   name: z.string().trim().min(1),
   variant: z.preprocess(emptyToNull, z.string().trim().nullable()),
   cardNumber: z.preprocess(emptyToNull, z.string().trim().nullable()),
@@ -39,7 +41,7 @@ const addCardSchema = z.object({
 })
 
 const updateCardSchema = addCardSchema
-  .omit({ newSetName: true })
+  .omit({ newSetName: true, collectionId: true })
 
   .extend({
     id: z.uuid(),
@@ -62,7 +64,7 @@ export async function addCard(formData: FormData) {
     return
   }
 
-  const { setId, newSetName, ...card } = result.data
+  const { setId, newSetName, collectionId, ...card } = result.data
   let finalSetId = setId
 
   if (setId === "new") {
@@ -71,12 +73,17 @@ export async function addCard(formData: FormData) {
     const [last] = await db
       .select({ sortOrder: sets.sortOrder })
       .from(sets)
+      .where(eq(sets.collectionId, collectionId))
       .orderBy(desc(sets.sortOrder))
       .limit(1)
 
     const [created] = await db
       .insert(sets)
-      .values({ name: newSetName, sortOrder: (last?.sortOrder ?? 0) + 10 })
+      .values({
+        name: newSetName,
+        collectionId,
+        sortOrder: (last?.sortOrder ?? 0) + 10,
+      })
       .returning({ id: sets.id })
 
     finalSetId = created.id
@@ -85,6 +92,7 @@ export async function addCard(formData: FormData) {
   await db.insert(cards).values({
     ...card,
     setId: finalSetId,
+
     acquiredAt: card.owned ? new Date() : null,
   })
 
@@ -108,11 +116,21 @@ export async function updateCard(formData: FormData) {
     })
     .where(eq(cards.id, id))
 
+  await deleteEmptySets()
+
   revalidatePath("/")
 }
 
 export async function deleteCard(id: string) {
   await requiresOwner()
   await db.delete(cards).where(eq(cards.id, id))
+
+  await deleteEmptySets()
   revalidatePath("/")
+}
+
+async function deleteEmptySets() {
+  await db
+    .delete(sets)
+    .where(notExists(db.select().from(cards).where(eq(cards.setId, sets.id))))
 }
