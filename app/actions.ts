@@ -13,7 +13,7 @@ export async function toggleOwned(id: string, owned: boolean) {
     .update(cards)
     .set({ owned, acquiredAt: owned ? new Date() : null })
     .where(eq(cards.id, id))
-  revalidatePath("/")
+  revalidatePath("/", "layout")
 }
 
 const emptyToNull = (v: unknown) =>
@@ -96,7 +96,7 @@ export async function addCard(formData: FormData) {
     acquiredAt: card.owned ? new Date() : null,
   })
 
-  revalidatePath("/")
+  revalidatePath("/", "layout")
 }
 
 export async function updateCard(formData: FormData) {
@@ -118,7 +118,7 @@ export async function updateCard(formData: FormData) {
 
   await deleteEmptySets()
 
-  revalidatePath("/")
+  revalidatePath("/", "layout")
 }
 
 export async function deleteCard(id: string) {
@@ -126,7 +126,7 @@ export async function deleteCard(id: string) {
   await db.delete(cards).where(eq(cards.id, id))
 
   await deleteEmptySets()
-  revalidatePath("/")
+  revalidatePath("/", "layout")
 }
 
 async function deleteEmptySets() {

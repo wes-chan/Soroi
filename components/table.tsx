@@ -10,14 +10,14 @@ import { isOwner } from "@/lib/auth/owner"
 import { Stats } from "./stats"
 import { notFound } from "next/navigation"
 
-export default async function Table() {
+export default async function Table({slug} : { slug: string}) {
   const { data: session } = await auth.getSession()
   const signedIn = !!session?.user
 
   const [collection] = await db
     .select()
     .from(collections)
-    .where(eq(collections.slug, "psyduck"))
+    .where(eq(collections.slug,  slug))
     .limit(1)
 
     if (!collection) notFound();

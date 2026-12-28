@@ -1,11 +1,7 @@
-import { AddCard } from "@/components/addCard"
-import Table from "../components/table"
+import { redirect } from "next/navigation";
 
 export default async function Page() {
   return (
-    <main className="mx-auto max-w-md px-3 py-2">
-      
-      <Table />
-    </main>
+    redirect("/c/psyduck")
   )
 }
