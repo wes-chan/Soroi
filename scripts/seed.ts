@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { db, pool } from "../db";
-import { sets, cards, labels, cardLabels } from "../db/schema";
+import { sets, cards, labels, cardLabels, collections } from "../db/schema";
 
 
 const setData = [
@@ -54,9 +54,12 @@ async function main() {
   await db.delete(cards);
   await db.delete(labels);
   await db.delete(sets);
+  await db.delete(collections);
 
+  const [psyduck] = await db.insert(collections).values({ name: "Psyduck", slug:"psyduck"}).returning({ id: collections.id})
+  const insertedSets = await db.insert(sets).values(setData.map((s) => ({ ...s, collectionId: psyduck.id}))).returning()
 
-  const insertedSets = await db.insert(sets).values(setData).returning();
+ 
   const insertedLabels = await db.insert(labels).values(labelData).returning();
 
   const setIdByName = Object.fromEntries(insertedSets.map((s) => [s.name, s.id]));
