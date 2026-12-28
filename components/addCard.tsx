@@ -4,7 +4,6 @@ import {
   Drawer,
   DrawerClose,
   DrawerContent,
-
   DrawerFooter,
   DrawerHeader,
   DrawerTitle,
@@ -28,9 +27,9 @@ export function AddCard({ sets, collectionId }: AddCardProps) {
   const [open, setOpen] = useState(false)
   const [selectedSet, setSelectedSet] = useState(defaultSet)
 
-  function handleOpenChange(next: boolean){
+  function handleOpenChange(next: boolean) {
     setOpen(next)
-    if (!next) setSelectedSet(defaultSet);
+    if (!next) setSelectedSet(defaultSet)
   }
 
   async function handleSubmit(formData: FormData) {
@@ -66,27 +65,27 @@ export function AddCard({ sets, collectionId }: AddCardProps) {
                 <option key={set.id} value={set.id}>
                   {set.name}
                 </option>
-
               ))}
 
               <option value="new">+ New set...</option>
             </select>
           </Field>
-               {selectedSet === "new" && (
-                <Field>
-                  <FieldLabel htmlFor="newSetName">New set name</FieldLabel>
-                  <Input id="newSetName" name="newSetName" placeholder="e.g. Destined Rivals" required/>
-                </Field>
-               ) }
-
-
+          {selectedSet === "new" && (
+            <Field>
+              <FieldLabel htmlFor="newSetName">New set name</FieldLabel>
+              <Input
+                id="newSetName"
+                name="newSetName"
+                placeholder="e.g. Destined Rivals"
+                required
+              />
+            </Field>
+          )}
 
           <Field>
             <FieldLabel htmlFor="name">Name</FieldLabel>
-            <Input id="name" name="name" defaultValue="Psyduck" required />
+            <Input id="name" name="name" placeholder="Psyduck" required />
           </Field>
-
-         
 
           <div className="grid grid-cols-2 gap-3">
             <Field>
@@ -96,7 +95,13 @@ export function AddCard({ sets, collectionId }: AddCardProps) {
 
             <Field>
               <FieldLabel htmlFor="cardNumber">Card Number</FieldLabel>
-              <Input id="cardNumber" name="cardNumber" placeholder="32" />
+              <div className="relative">
+                <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground">
+                  #
+                </span>
+
+                <Input id="cardNumber" name="cardNumber" placeholder="32" autoCapitalize="characters" autoCorrect="off" className="pl-7"/>
+              </div>
             </Field>
           </div>
 

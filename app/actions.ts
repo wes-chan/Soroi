@@ -32,7 +32,7 @@ const addCardSchema = z.object({
 
   name: z.string().trim().min(1),
   variant: z.preprocess(emptyToNull, z.string().trim().nullable()),
-  cardNumber: z.preprocess(emptyToNull, z.string().trim().nullable()),
+  cardNumber: z.preprocess(emptyToNull, z.string().trim().transform((v) => `#${v.replace(/^#\s*/, "")}`).nullable()),
   owned: z.preprocess((v) => v === "on", z.boolean()),
   paidPrice: z.preprocess(
     emptyToNull,
@@ -48,6 +48,7 @@ const updateCardSchema = addCardSchema
 
   .extend({
     id: z.uuid(),
+    setId: z.uuid(),
     condition: z.preprocess(
       emptyToNull,
       z.enum(["NM", "LP", "MP", "HP", "DMG"]).nullable()

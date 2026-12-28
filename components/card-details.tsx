@@ -176,7 +176,7 @@ export function CardDetails({
                   <Input
                     id={`${uid}-cardNumber`}
                     name="cardNumber"
-                    defaultValue={card.cardNumber ?? ""}
+                    defaultValue={card.cardNumber?.replace(/^#/, "") ?? ""}
                   />
                 </Field>
               </div>
