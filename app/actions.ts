@@ -1,9 +1,9 @@
 "use server"
 
 import { db } from "@/db"
-import { cards } from "@/db/schema"
+import { cards, sets } from "@/db/schema"
 import { requiresOwner } from "@/lib/auth/owner"
-import { eq } from "drizzle-orm"
+import { desc, eq } from "drizzle-orm"
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
 
@@ -20,7 +20,11 @@ const emptyToNull = (v: unknown) =>
   typeof v === "string" && v.trim() === "" ? null : v
 
 const addCardSchema = z.object({
-  setId: z.uuid(),
+  setId: z.union([z.uuid(), z.literal("new")]),
+  newSetName: z.preprocess(
+    emptyToNull,
+    z.string().trim().nullable().optional()
+  ),
   name: z.string().trim().min(1),
   variant: z.preprocess(emptyToNull, z.string().trim().nullable()),
   cardNumber: z.preprocess(emptyToNull, z.string().trim().nullable()),
@@ -34,18 +38,21 @@ const addCardSchema = z.object({
   ),
 })
 
-const updateCardSchema = addCardSchema.extend({
-  id: z.uuid(),
-  condition: z.preprocess(
-    emptyToNull,
-    z.enum(["NM", "LP", "MP", "HP", "DMG"]).nullable()
-  ),
-  notes: z.preprocess(emptyToNull, z.string().trim().nullable()),
-  acquiredAt: z.preprocess(
-    (v) => (typeof v === "string" && v !== "" ? new Date(v) : null),
-    z.date().nullable()
-  ),
-})
+const updateCardSchema = addCardSchema
+  .omit({ newSetName: true })
+
+  .extend({
+    id: z.uuid(),
+    condition: z.preprocess(
+      emptyToNull,
+      z.enum(["NM", "LP", "MP", "HP", "DMG"]).nullable()
+    ),
+    notes: z.preprocess(emptyToNull, z.string().trim().nullable()),
+    acquiredAt: z.preprocess(
+      (v) => (typeof v === "string" && v !== "" ? new Date(v) : null),
+      z.date().nullable()
+    ),
+  })
 
 export async function addCard(formData: FormData) {
   await requiresOwner()
@@ -55,9 +62,29 @@ export async function addCard(formData: FormData) {
     return
   }
 
-  const card = result.data
+  const { setId, newSetName, ...card } = result.data
+  let finalSetId = setId
+
+  if (setId === "new") {
+    if (!newSetName) return
+
+    const [last] = await db
+      .select({ sortOrder: sets.sortOrder })
+      .from(sets)
+      .orderBy(desc(sets.sortOrder))
+      .limit(1)
+
+    const [created] = await db
+      .insert(sets)
+      .values({ name: newSetName, sortOrder: (last?.sortOrder ?? 0) + 10 })
+      .returning({ id: sets.id })
+
+    finalSetId = created.id
+  }
+
   await db.insert(cards).values({
     ...card,
+    setId: finalSetId,
     acquiredAt: card.owned ? new Date() : null,
   })
 

@@ -23,7 +23,14 @@ type AddCardProps = {
 }
 
 export function AddCard({ sets }: AddCardProps) {
+  const defaultSet = sets[0]?.id ?? "new"
   const [open, setOpen] = useState(false)
+  const [selectedSet, setSelectedSet] = useState(sets[0]?.id ?? "new")
+
+  function handleOpenChange(next: boolean){
+    setOpen(next)
+    if (!next) setSelectedSet(defaultSet);
+  }
 
   async function handleSubmit(formData: FormData) {
     await addCard(formData)
@@ -31,7 +38,7 @@ export function AddCard({ sets }: AddCardProps) {
   }
 
   return (
-    <Drawer open={open} onOpenChange={setOpen}>
+    <Drawer open={open} onOpenChange={handleOpenChange}>
       <DrawerTrigger render={<Button size="sm" />}>
         <PlusIcon />
         Add
@@ -49,19 +56,35 @@ export function AddCard({ sets }: AddCardProps) {
               id="setId"
               name="setId"
               required
+              value={selectedSet}
               className="h-9 w-full rounded-full border bg-background px-3 text-sm"
+              onChange={(e) => setSelectedSet(e.target.value)}
             >
               {sets.map((set) => (
                 <option key={set.id} value={set.id}>
                   {set.name}
                 </option>
+
               ))}
+
+              <option value="new">+ New set...</option>
             </select>
           </Field>
+               {selectedSet === "new" && (
+                <Field>
+                  <FieldLabel htmlFor="newSetName">New set name</FieldLabel>
+                  <Input id="newSetName" name="newSetName" placeholder="e.g. Destined Rivals" required/>
+                </Field>
+               ) }
+
+
+
           <Field>
             <FieldLabel htmlFor="name">Name</FieldLabel>
             <Input id="name" name="name" defaultValue="Psyduck" required />
           </Field>
+
+         
 
           <div className="grid grid-cols-2 gap-3">
             <Field>

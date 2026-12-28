@@ -27,12 +27,6 @@ export function Stats({name, cards} : {name: string, cards: Card[]}){
 
         
 
-
-
-
-            <div>
-                
-            </div>
             
         </div>
         </>

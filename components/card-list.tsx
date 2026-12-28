@@ -11,7 +11,10 @@ import { AddCard } from "./addCard"
 type Card = typeof cards.$inferSelect
 type Group = typeof sets.$inferSelect & { cards: Card[] }
 
+
+
 export default function CardList({
+
   groups,
   owner,
 }: {
@@ -19,6 +22,7 @@ export default function CardList({
   owner: boolean
 }) {
   const [missingOnly, setMissingOnly] = useState(false)
+  
 
   const visible = groups
     .map((set) => ({
@@ -26,7 +30,7 @@ export default function CardList({
       shown: missingOnly ? set.cards.filter((c) => !c.owned) : set.cards,
     }))
     .filter((set) => set.shown.length > 0)
-  const setOption = groups.map((set) => ({ id: set.id, name: set.name }))
+  const setOption = groups.filter((set) => set.cards.length  > 0 ).map((set) => ({ id: set.id, name: set.name }))
 
   const allCards = groups.flatMap((set) => set.cards)
   const totalCount = allCards.length;
@@ -61,7 +65,7 @@ export default function CardList({
 
         return (
           <section key={set.id}>
-            <div className="flex items-center justify-between bg-background px-2 py-1">
+            <div className="flex items-center justify-between bg-background px-3 py-2 ">
               <h2 className="font-bold">{set.name}</h2>
 
               <span className="text-sm">
@@ -74,7 +78,7 @@ export default function CardList({
               {set.shown.map((card) => (
                 <li
                   key={card.id}
-                  className="flex items-center p-2 even:bg-muted/30"
+                  className="flex items-center px-3 py-1.5 even:bg-muted/30"
                 >
                   <CardDetails
                     card={card}
