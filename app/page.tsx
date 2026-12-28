@@ -4,8 +4,12 @@ import { db } from "@/db"
 import { collections } from "@/db/schema"
 import { AuthButton } from "@/components/auth-button"
 import { auth } from "@/lib/auth/server"
+import { isOwner } from "@/lib/auth/owner"
+import { AddCollection } from "@/components/addCollection"
 
 export default async function Page() {
+  const owner = await isOwner()
+
   const collectionList = await db
     .select()
     .from(collections)
@@ -15,8 +19,10 @@ export default async function Page() {
 
   return (
     <main className="mx-auto max-w-md px-3 py-2">
-      <h1 className="mb-4 text-xl font-bold">Collections</h1>
-
+      <div className="flex items-center justify-between mb-4  ">
+        <h1 className="text-xl font-bold">Collections</h1>
+        {owner && <AddCollection />}
+      </div>
       {collectionList.length === 0 ? (
         <p>No collection yet.</p>
       ) : (

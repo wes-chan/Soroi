@@ -10,6 +10,8 @@ import { isOwner } from "@/lib/auth/owner"
 import { Stats } from "./stats"
 import { notFound } from "next/navigation"
 import Link from "next/link"
+import { DeleteCollection } from "@/components/deleteCollection"
+
 
 export default async function Table({ slug }: { slug: string }) {
   const { data: session } = await auth.getSession()
@@ -37,6 +39,8 @@ export default async function Table({ slug }: { slug: string }) {
     cards: allCards.filter((card) => card.setId === set.id).sort(compareCards),
   }))
 
+  const collectionCards = grouped.flatMap((s) => s.cards)
+
   const owner = await isOwner()
 
   return (
@@ -45,11 +49,22 @@ export default async function Table({ slug }: { slug: string }) {
         <Link href="/" className="text-sm text-muted-foreground">
           ← Collections
         </Link>
+
+          {owner && (
+      
+          <DeleteCollection
+          id={collection.id}
+          name={collection.name}
+          cardCount={collectionCards.length}/>
+       
+      )}
       </header>
 
       <Stats name={collection.name} cards={grouped.flatMap((s) => s.cards)} />
 
       <CardList groups={grouped} owner={owner} collectionId={collection.id} />
+
+    
 
       <footer className="mt-6 text-center text-xs text-muted-foreground">
         <AuthButton signedIn={signedIn} />

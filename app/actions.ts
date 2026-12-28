@@ -1,10 +1,11 @@
 "use server"
 
 import { db } from "@/db"
-import { cards, sets } from "@/db/schema"
+import { cards, collections, sets } from "@/db/schema"
 import { requiresOwner } from "@/lib/auth/owner"
 import { desc, eq, notExists } from "drizzle-orm"
 import { revalidatePath } from "next/cache"
+import { redirect } from "next/navigation"
 import { z } from "zod"
 
 export async function toggleOwned(id: string, owned: boolean) {
@@ -18,6 +19,8 @@ export async function toggleOwned(id: string, owned: boolean) {
 
 const emptyToNull = (v: unknown) =>
   typeof v === "string" && v.trim() === "" ? null : v
+
+// Schemas
 
 const addCardSchema = z.object({
   setId: z.union([z.uuid(), z.literal("new")]),
@@ -55,6 +58,12 @@ const updateCardSchema = addCardSchema
       z.date().nullable()
     ),
   })
+
+  const createCollectionSchema = z.object({
+    name: z.string().trim().min(1),
+  })
+
+// Functions 
 
 export async function addCard(formData: FormData) {
   await requiresOwner()
@@ -134,3 +143,39 @@ async function deleteEmptySets() {
     .delete(sets)
     .where(notExists(db.select().from(cards).where(eq(cards.setId, sets.id))))
 }
+
+export async function createCollection(formData: FormData){
+  await requiresOwner();
+  const result = createCollectionSchema.safeParse(Object.fromEntries(formData));
+  if (!result.success){
+    console.error(z.treeifyError(result.error))
+    return;
+  }
+
+  const { name } = result.data;
+
+  const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")
+  if (!slug) return;
+
+ await db
+  .insert(collections)
+  .values({name, slug})
+  .onConflictDoNothing({target: collections.slug})
+
+  revalidatePath("/", "layout")
+  redirect(`/c/${slug}`)
+
+
+}
+
+export async function deleteCollection(id: string) {
+  await requiresOwner()
+  if (!z.uuid().safeParse(id).success) return
+  
+  await db.delete(collections).where(eq(collections.id, id))
+
+
+  revalidatePath("/", "layout")
+  redirect("/")
+}
+
