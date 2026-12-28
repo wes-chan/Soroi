@@ -40,7 +40,7 @@ export default async function Page() {
         </ul>
       )}
 
-      <footer className="mt-6 text-center text-xs text-muted-foreground">
+      <footer className="mt-6  pb-16 text-center text-xs text-muted-foreground">
         <AuthButton signedIn={signedIn} />
       </footer>
     </main>

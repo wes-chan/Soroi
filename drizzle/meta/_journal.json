@@ -15,6 +15,13 @@
       "when": 1798454113340,
       "tag": "0001_worried_magik",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798477772801,
+      "tag": "0002_tidy_veda",
+      "breakpoints": true
     }
   ]
 }

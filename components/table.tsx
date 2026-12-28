@@ -66,7 +66,7 @@ export default async function Table({ slug }: { slug: string }) {
 
     
 
-      <footer className="mt-6 text-center text-xs text-muted-foreground">
+      <footer className="mt-6  pb-16 text-center text-xs text-muted-foreground">
         <AuthButton signedIn={signedIn} />
       </footer>
     </>
