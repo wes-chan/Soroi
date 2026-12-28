@@ -1,9 +1,23 @@
 const collator = new Intl.Collator("en", { numeric: true, sensitivity: "base" })
-const VARIANT_ORDER = ["1st Edition", "Unlimited", "Normal", "Reverse Holo"]
+export const VARIANT_OPTIONS = [
+  "1st Edition",
+  "Shadowless",
+  "Unlimited",
+  "Normal",
+  "Holo",
+  "Reverse Holo",
+  "Cosmos Holo",
+  "Poke Ball Reverse",
+  "Master Ball Reverse",
+  "Prerelease",
+  "Staff",
+  "Promo",
+]
 
 function variantRank(variant: string | null){
-    const index = VARIANT_ORDER.indexOf(variant ?? "")
-    return index === -1 ? VARIANT_ORDER.length : index;
+   const v = (variant ?? "").trim().toLowerCase();
+   const index = VARIANT_OPTIONS.findIndex((o) => o.toLowerCase() === v)
+   return index === -1 ? VARIANT_OPTIONS.length : index;
 }
 
 type SortableCard = {

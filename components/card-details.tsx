@@ -20,6 +20,7 @@ import { useId, useState } from "react"
 import { updateCard, deleteCard } from "@/app/actions"
 
 import type { cards } from "@/db/schema"
+import { VARIANT_OPTIONS } from "@/lib/sort"
 
 type Card = typeof cards.$inferSelect
 
@@ -48,28 +49,27 @@ export function CardDetails({
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState(false)
   async function handleSubmit(formData: FormData) {
-    await updateCard(formData);
-    handleOpenChange(false);
+    await updateCard(formData)
+    handleOpenChange(false)
   }
 
   function handleOpenChange(next: boolean) {
-    setOpen(next);
-    if (!next) setEditing(false);
+    setOpen(next)
+    if (!next) setEditing(false)
   }
 
-  async function handleDelete(){
+  async function handleDelete() {
     if (!confirm("Delete this card? This can't be undone")) return
-    await deleteCard(card.id);
-    handleOpenChange(false);
+    await deleteCard(card.id)
+    handleOpenChange(false)
   }
   return (
     <Drawer open={open} onOpenChange={handleOpenChange}>
       <DrawerTrigger className="grid flex-1 cursor-pointer grid-cols-[2.5rem_1fr] items-baseline py-1 text-left">
         <span className="text-xs text-muted-foreground">
-          {card.cardNumber ?? '-'}
+          {card.cardNumber ?? "-"}
         </span>
         <span className="truncate">{card.variant ?? card.name}</span>
-    
       </DrawerTrigger>
 
       <DrawerContent>
@@ -165,23 +165,39 @@ export function CardDetails({
                   <Input
                     id={`${uid}-variant`}
                     name="variant"
+                    list={`${uid}-variant-options`}
+                    autoComplete="off"
                     defaultValue={card.variant ?? ""}
                   />
+
+                  <datalist id={`${uid}-variant-options`}>
+                    {VARIANT_OPTIONS.map((v) => (
+                      <option key={v} value={v} />
+                    ))}
+                  </datalist>
                 </Field>
 
                 <Field>
                   <FieldLabel htmlFor={`${uid}-cardNumber`}>
                     Card Number
                   </FieldLabel>
-                  <Input
-                    id={`${uid}-cardNumber`}
-                    name="cardNumber"
-                    defaultValue={card.cardNumber?.replace(/^#/, "") ?? ""}
-                  />
+                  <div className="relative">
+                    <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-muted-foreground">
+                      #
+                    </span>
+                    <Input
+                      id={`${uid}-cardNumber`}
+                      name="cardNumber"
+                      defaultValue={card.cardNumber?.replace(/^#/, "") ?? ""}
+                      autoCapitalize="characters"
+                      autoCorrect="off"
+                      className="pl-7"
+                    />
+                  </div>
                 </Field>
               </div>
 
-              <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)]  items-end gap-4">
+              <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-end gap-4">
                 <Field orientation="horizontal" className="h-9 w-auto">
                   <input
                     id={`${uid}-owned`}
@@ -254,7 +270,14 @@ export function CardDetails({
                   placeholder="Where you got it, condition details…"
                 />
               </Field>
-               <Button type="button" variant="ghost" className="mt-1 text-missing p-0" onClick={handleDelete}>Delete card</Button>
+              <Button
+                type="button"
+                variant="ghost"
+                className="mt-1 p-0 text-missing"
+                onClick={handleDelete}
+              >
+                Delete card
+              </Button>
             </div>
             <DrawerFooter>
               <Button type="submit">Save</Button>
@@ -265,10 +288,6 @@ export function CardDetails({
               >
                 Back
               </Button>
-
-             
-
-              
             </DrawerFooter>
           </form>
         )}

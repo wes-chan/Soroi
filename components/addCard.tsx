@@ -16,6 +16,7 @@ import { Field, FieldLabel } from "@/components/ui/field"
 import { useState } from "react"
 import { addCard } from "@/app/actions"
 import { PlusIcon } from "lucide-react"
+import { VARIANT_OPTIONS } from "@/lib/sort"
 
 type AddCardProps = {
   sets: { id: string; name: string }[]
@@ -90,7 +91,15 @@ export function AddCard({ sets, collectionId }: AddCardProps) {
           <div className="grid grid-cols-2 gap-3">
             <Field>
               <FieldLabel htmlFor="variant">Variant</FieldLabel>
-              <Input id="variant" name="variant" />
+              <Input id="variant" name="variant" list="variant-options" autoComplete="off" />
+
+              <datalist id="variant-options">
+                {VARIANT_OPTIONS.map((v)=> (
+                  <option key={v} value={v}/>
+                ))}
+              </datalist>
+
+
             </Field>
 
             <Field>
