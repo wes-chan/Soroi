@@ -9,6 +9,7 @@ import CardList from "./card-list"
 import { auth } from "@/lib/auth/server"
 import { AuthButton } from "./auth-button"
 import { isOwner } from "@/lib/auth/owner"
+import { Stats } from "./stats"
 
 export default async function Table() {
   const { data: session } = await auth.getSession()
@@ -29,8 +30,10 @@ export default async function Table() {
   return (
     <>
       <header className="flex items-center justify-between pb-5">
-        <h1 className="text-2xl font-bold">Soroi</h1>
+        <h1 className="text-md font-medium text-muted-foreground">Soroi</h1>
       </header>
+
+      <Stats name="Psyduck" cards={allCards} />
 
       <CardList groups={grouped} owner={owner} />
 
