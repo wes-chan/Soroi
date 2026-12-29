@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Field, FieldLabel } from "@/components/ui/field"
 import { useId, useState } from "react"
-import { updateCard, deleteCard } from "@/app/actions"
+import { updateCard, deleteCard, duplicateCard } from "@/app/actions"
 
 import type { cards } from "@/db/schema"
 import { VARIANT_OPTIONS } from "@/lib/sort"
@@ -61,6 +61,11 @@ export function CardDetails({
   async function handleDelete() {
     if (!confirm("Delete this card? This can't be undone")) return
     await deleteCard(card.id)
+    handleOpenChange(false)
+  }
+
+    async function handleDuplicate() {
+    await duplicateCard(card.id);
     handleOpenChange(false)
   }
   return (
@@ -270,6 +275,7 @@ export function CardDetails({
                   placeholder="Where you got it, condition details…"
                 />
               </Field>
+              <div className="flex justify-between">
               <Button
                 type="button"
                 variant="ghost"
@@ -278,6 +284,16 @@ export function CardDetails({
               >
                 Delete card
               </Button>
+
+              <Button
+                type="button"
+                variant="ghost"
+                className="mt-1 p-0 "
+                onClick={handleDuplicate}
+              >
+               Duplicate card
+              </Button>
+              </div>
             </div>
             <DrawerFooter>
               <Button type="submit">Save</Button>

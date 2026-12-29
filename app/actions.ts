@@ -180,3 +180,22 @@ export async function deleteCollection(id: string) {
   redirect("/")
 }
 
+
+export async function duplicateCard(id: string){
+  await requiresOwner()
+  if (!z.uuid().safeParse(id).success) return;
+
+  const [original] = await db.select().from(cards).where(eq(cards.id, id)).limit(1);
+
+  if (!original) return;
+
+  await db.insert(cards).values({
+    setId: original.setId,
+    name: original.name,
+    cardNumber: original.cardNumber,
+    
+  })
+
+  revalidatePath("/", "layout")
+  redirect(`/c/${slug}`)
+}
