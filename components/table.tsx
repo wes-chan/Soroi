@@ -10,7 +10,7 @@ import { isOwner } from "@/lib/auth/owner"
 import { Stats } from "./stats"
 import { notFound } from "next/navigation"
 import Link from "next/link"
-import { DeleteCollection } from "@/components/deleteCollection"
+import { DropdownCollection } from "@/components/dropdown-collection"
 
 
 export default async function Table({ slug }: { slug: string }) {
@@ -52,9 +52,10 @@ export default async function Table({ slug }: { slug: string }) {
 
           {owner && (
       
-          <DeleteCollection
+          <DropdownCollection
           id={collection.id}
           name={collection.name}
+          slug={collection.slug}
           cardCount={collectionCards.length}/>
        
       )}

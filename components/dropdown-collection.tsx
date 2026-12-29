@@ -10,17 +10,20 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 
-type DeleteCollectionProps = {
+
+type CollectionMenuProps = {
   id: string
   name: string
+  slug: string
   cardCount: number
 }
 
-export function DeleteCollection({
+export function DropdownCollection({
   id,
   name,
+  slug,
   cardCount,
-}: DeleteCollectionProps) {
+}: CollectionMenuProps) {
   async function handleDelete() {
     const message = `Delete ${name} and all ${cardCount} cards? This can't be undone.`
     if (!confirm(message)) return
@@ -37,6 +40,7 @@ export function DeleteCollection({
 
         <DropdownMenuContent align="end">
             <DropdownMenuItem className="text-destructive" onClick={handleDelete}>Delete collection</DropdownMenuItem>
+            <DropdownMenuItem render={<a href={`/c/${slug}/export`}/>}>Export CSV</DropdownMenuItem>
         </DropdownMenuContent>
 
       
