@@ -197,5 +197,5 @@ export async function duplicateCard(id: string){
   })
 
   revalidatePath("/", "layout")
-  redirect(`/c/${slug}`)
+ 
 }
