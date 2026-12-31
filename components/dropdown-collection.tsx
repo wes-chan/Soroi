@@ -10,6 +10,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 
+import { ImportCsv } from "./import-csv"
+import { useState } from "react"
 
 type CollectionMenuProps = {
   id: string
@@ -18,13 +20,14 @@ type CollectionMenuProps = {
   cardCount: number
 }
 
-
 export function DropdownCollection({
   id,
   name,
   slug,
   cardCount,
 }: CollectionMenuProps) {
+  const [importOpen, setImportOpen] = useState(false)
+
   async function handleDelete() {
     const message = `Delete ${name} and all ${cardCount} cards? This can't be undone.`
     if (!confirm(message)) return
@@ -32,21 +35,40 @@ export function DropdownCollection({
   }
 
   return (
-
-
-    <DropdownMenu>
-        <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label="Collection options"/>}>
-        <MoreHorizontalIcon />
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Collection options"
+            />
+          }
+        >
+          <MoreHorizontalIcon />
         </DropdownMenuTrigger>
 
         <DropdownMenuContent align="end">
-            <DropdownMenuItem className="text-destructive" onClick={handleDelete}>Delete collection</DropdownMenuItem>
-            <DropdownMenuItem render={<a href={`/c/${slug}/export`}/>}>Export CSV</DropdownMenuItem>
+          <DropdownMenuItem onClick={() => setImportOpen(true)}>
+            Import CSV
+          </DropdownMenuItem>
+
+          <DropdownMenuItem render={<a href={`/c/${slug}/export`} />}>
+            Export CSV
+          </DropdownMenuItem>
+
+          <DropdownMenuItem className="text-destructive" onClick={handleDelete}>
+            Delete collection
+          </DropdownMenuItem>
         </DropdownMenuContent>
+      </DropdownMenu>
 
-      
-    </DropdownMenu>
-
-  
+      <ImportCsv
+        collectionId={id}
+        open={importOpen}
+        onOpenChange={setImportOpen}
+      />
+    </>
   )
 }
